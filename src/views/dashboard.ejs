@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - TinyLink</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>TinyLink Dashboard</h1>
+
+    <form action="/api/shorten" method="POST">
+      <input type="text" name="name" placeholder="Enter name (optional)">
+      <input type="url" name="original_url" placeholder="Enter URL" required>
+      <button type="submit">Shorten</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Original URL</th>
+          <th>Short URL</th>
+          <th>Clicks</th>
+          <th>Created At</th>
+          <th>Last Clicked</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% links.forEach(link => { %>
+          <tr>
+            <td><%= link.code %></td>
+            <td><%= link.name || '-' %></td>
+            <td><a href="<%= link.url %>" target="_blank"><%= link.url %></a></td>
+            <td>
+              <input type="text" value="<%= host %>/<%= link.code %>" readonly id="short-<%= link.id %>">
+              <button type="button" onclick="copyShortURL('<%= link.id %>')">Copy</button>
+            </td>
+            <td><%= link.clicks %></td>
+            <td><%= link.created_at.toLocaleString() %></td>
+            <td><%= link.last_clicked ? link.last_clicked.toLocaleString() : '-' %></td>
+            <td>
+              <button onclick="deleteLink('<%= link.id %>')">Delete</button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    function deleteLink(id) {
+      if (!confirm('Are you sure to delete this link?')) return;
+      window.location.href = `/delete/${id}`;
+    }
+
+    function copyShortURL(id) {
+      const input = document.getElementById(`short-${id}`);
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(input.value)
+        .then(() => alert('Short URL copied to clipboard!'))
+        .catch(() => alert('Failed to copy!'));
+    }
+  </script>
+</body>
+</html>
